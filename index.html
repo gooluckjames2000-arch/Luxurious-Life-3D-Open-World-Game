@@ -210,21 +210,16 @@ characterLoader.load(
 
  error=>{
    console.error('Character loading error:',error);
-   document.getElementById('message').textContent='Using temporary character preview';
- }
-);
-const skin=mat(0x8b593c), shirt=mat(0x263b55), trousers=mat(0x25282c), shoe=mat(0x111519);
+   document.getElementById('message').textContent='Using temporary character preview
 const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.43,.85,5,10),shirt);torso.position.y=1.65;player.add(torso);
 const head=new THREE.Mesh(new THREE.SphereGeometry(.32,20,16),skin);head.position.y=2.55;player.add(head);
-const legs=[];
-for(const x of [-.22,.22]){const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.15,.75,4,8),trousers);leg.position.set(x,.62,0);player.add(leg);legs.push(leg)}
-const arms=[];
-for(const x of [-.53,.53]){const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.13,.72,4,8),skin);arm.position.set(x,1.7,0);player.add(arm);arms.push(arm)}
 
-let yaw=0,pitch=.22,moveX=0,moveZ=0,walkTime=0;
-const keys={};
-addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);
-addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+
+
+
+
+
+
 const pad=document.getElementById('pad'),nub=document.getElementById('nub');
 let padOn=false;
 pad.addEventListener('pointerdown',e=>{padOn=true;pad.setPointerCapture(e.pointerId);});
