@@ -230,7 +230,7 @@ look.addEventListener('pointerup',()=>lookOn=false);look.addEventListener('point
 
 const clock=new THREE.Clock();
 function animate(){
-requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);
+requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(characterMixer)characterMixer.update(dt);
 let ix=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+moveX;
 let iz=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+moveZ;
 const len=Math.hypot(ix,iz);if(len>1){ix/=len;iz/=len}
