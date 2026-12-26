@@ -122,7 +122,89 @@ return g;
 }
 car(-3,-24,0x182c43,.02);car(3,32,0xb7b9bc,Math.PI);car(-3,65,0x7c2730,0);
 
-const player=new THREE.Group();scene.add(player);player.position.set(0,0,8);
+const player=new THREE.Group();
+scene.add(player);
+player.position.set(0,0,8);
+
+// Temporary character while the 3D model loads
+const fallback=new THREE.Group();
+player.add(fallback);
+
+const skin=mat(0x8b593c), shirt=mat(0x263b55), trousers=mat(0x25282c), shoe=mat(0x111519);
+
+const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.43,.85,5,10),shirt);
+torso.position.y=1.65;
+fallback.add(torso);
+
+const head=new THREE.Mesh(new THREE.SphereGeometry(.32,20,16),skin);
+head.position.y=2.55;
+fallback.add(head);
+
+const legs=[];
+for(const x of [-.22,.22]){
+ const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.15,.75,4,8),trousers);
+ leg.position.set(x,.62,0);
+ fallback.add(leg);
+ legs.push(leg);
+}
+
+const arms=[];
+for(const x of [-.53,.53]){
+ const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.13,.72,4,8),skin);
+ arm.position.set(x,1.7,0);
+ fallback.add(arm);
+}
+
+let characterMixer=null;
+
+const characterLoader=new FBXLoader();
+
+characterLoader.load(
+ 'https://raw.githubusercontent.com/gooluckjames2000-arch/Luxurious-Life-3D-Open-World-Game/main/The_Doctor%20(1).fbx',
+
+ model=>{
+   const bounds=new THREE.Box3().setFromObject(model);
+   const size=bounds.getSize(new THREE.Vector3());
+   const center=bounds.getCenter(new THREE.Vector3());
+
+   if(size.y>0){
+     const scale=2.8/size.y;
+     model.scale.setScalar(scale);
+     model.position.set(
+       -center.x*scale,
+       -bounds.min.y*scale,
+       -center.z*scale
+     );
+   }
+
+   model.traverse(obj=>{
+     if(obj.isMesh){
+       obj.castShadow=true;
+       obj.receiveShadow=true;
+       if(obj.material){
+         obj.material.side=THREE.DoubleSide;
+       }
+     }
+   });
+
+   player.add(model);
+   fallback.visible=false;
+
+   if(model.animations && model.animations.length){
+     characterMixer=new THREE.AnimationMixer(model);
+     characterMixer.clipAction(model.animations[0]).play();
+   }
+
+   document.getElementById('message').textContent='Your 3D character is ready';
+ },
+
+ undefined,
+
+ error=>{
+   console.error('Character loading error:',error);
+   document.getElementById('message').textContent='Using temporary character preview';
+ }
+);
 const skin=mat(0x8b593c), shirt=mat(0x263b55), trousers=mat(0x25282c), shoe=mat(0x111519);
 const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.43,.85,5,10),shirt);torso.position.y=1.65;player.add(torso);
 const head=new THREE.Mesh(new THREE.SphereGeometry(.32,20,16),skin);head.position.y=2.55;player.add(head);
